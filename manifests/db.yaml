@@ -12,20 +12,25 @@ spec:
     requests:
       storage: 1Gi
 
-# ---
-
-# apiVersion: v1
-# kind: PersistentVolume
-# metadata:
-#   name: relais-pv
-# spec:
-#   capacity:
-#     storage: 1Gi
-#   volumeMode: Filesystem
-#   accessModes:
-#     - ReadWriteOnce
-#   persistentVolumeReclaimPolicy: Retain
-#   storageClassName: relais-local
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: relais-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: relais-local
+  hostPath:
+    path: /mnt/data/relais
+    type: DirectoryOrCreate
+  claimRef:
+    namespace: laurent
+    name: relais-data
 
 ---
 apiVersion: apps/v1
