@@ -37,6 +37,9 @@ spec:
             periodSeconds: 15
 metadata:
   name: relais-web
+  namespace: laurent
+  labels:
+    app: relais-web
 
 ---
 apiVersion: apps/v1

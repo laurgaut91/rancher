@@ -3,7 +3,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: relais-data
-  namespace: default
+  namespace: laurent
 spec:
   accessModes:
     - ReadWriteOnce
