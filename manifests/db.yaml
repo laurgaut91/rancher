@@ -1,0 +1,109 @@
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: relais-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relais-db
+  namespace: laurent
+  labels:
+    app: relais-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: relais-db
+  template:
+    metadata:
+      labels:
+        app: relais-db
+    spec:
+      securityContext:
+        fsGroup: 70
+
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: relais
+                  key: POSTGRES_USER
+
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: relais
+                  key: POSTGRES_DB
+
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: relais-db
+                  key: POSTGRES_PASSWORD
+
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U relais -d relais
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: relais-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: laurent
+  labels:
+    app: relais-db
+spec:
+  type: ClusterIP
+  selector:
+    app: relais-db
+  ports:
+    - name: postgres
+      protocol: TCP
+      port: 5432
+      targetPort: 5432
