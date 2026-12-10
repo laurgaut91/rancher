@@ -17,6 +17,24 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          env:
+            - name: API_UPSTREAM
+              valueFrom:
+                configMapKeyRef:
+                  name: relais
+                  key: API_UPSTREAM
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
 metadata:
   name: relais-web
 
