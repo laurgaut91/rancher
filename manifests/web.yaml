@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: relais-web
+  template:
+    metadata:
+      labels:
+        app: relais-web
+    spec:
+      containers:
+        - name: relais-web
+          image: ghcr.io/jsurquin/relais-web:latest
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+metadata:
+  name: relais-web
+
+---
+apiVersion: apps/v1
+kind: Service
+metadata:
+  name: web
+  namespace: laurent
+spec:
+  type: ClusterIP
+  selector:
+    app: relais-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
