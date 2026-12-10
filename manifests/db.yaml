@@ -7,9 +7,25 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: relais-local
   resources:
     requests:
       storage: 1Gi
+
+# ---
+
+# apiVersion: v1
+# kind: PersistentVolume
+# metadata:
+#   name: relais-pv
+# spec:
+#   capacity:
+#     storage: 1Gi
+#   volumeMode: Filesystem
+#   accessModes:
+#     - ReadWriteOnce
+#   persistentVolumeReclaimPolicy: Retain
+#   storageClassName: relais-local
 
 ---
 apiVersion: apps/v1
